@@ -4,8 +4,7 @@ import utils
 def separate_initialization_data(topic: str):
     topic_directory = pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2/') / topic
     topic_first_data_block_path = sorted([pathlib.Path(f) for f in topic_directory.iterdir()])[0]
-    column_names = utils.get_column_names(topic_directory)
-    topic_data_block = utils.load_data(topic_first_data_block_path, column_names)
+    topic_data_block = utils.load_data(topic_first_data_block_path)
 
     initialization_data = topic_data_block[topic_data_block['time'] == 0]
     trace_data = topic_data_block[topic_data_block['time'] > 0]

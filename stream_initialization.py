@@ -1,5 +1,4 @@
 import json
-import multiprocessing
 import utils
 import pandas
 import pathlib
@@ -11,31 +10,28 @@ producer = KafkaProducer(
     value_serializer=lambda v: json.dumps(v).encode('utf-8')
 )
 
-def stream_events(topic: str, df: pandas.DataFrame, speedup: float):
-    previous_time_stamp = 0
+def stream_events(topic: str, df: pandas.DataFrame):
     for index, row in df.iterrows():
-        current_time_stamp = row['event_time']
-        delay = (current_time_stamp - previous_time_stamp) / speedup
-        previous_time_stamp = current_time_stamp
-        sleep(delay)
+        current_time_stamp = row['time']
 
         message = row.dropna().to_dict()
         producer.send(topic, message)
 
-def stream_folder_data(topic_directory_path: pathlib.Path, speedup=1000):
+def stream_folder_data(topic_directory_path: pathlib.Path):
     topic_directory_content = sorted([pathlib.Path(f) for f in topic_directory_path.iterdir()])
     for file in topic_directory_content:
         try:
-            column_names = utils.get_column_names(topic_directory_path)
-            topic_data_block = utils.load_data(file, column_names)
+            topic_data_block = utils.load_data(file)
             if topic_data_block.empty:
                 print(f"No data in {file}, skipping.")
                 continue
-            stream_events(topic_directory_path.name, topic_data_block, speedup)
+            stream_events(topic_directory_path.name, topic_data_block)
         except Exception as e:
             print(f"Error processing {file}: {e}")
 
 if __name__ == '__main__':
-    stream_folder_data(pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2/machine_events/'))
+    #path = pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2-modified/job_events_initialization/')
+    path = pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2-modified/machine_events_initialization/')
+    stream_folder_data(path)
 
-
+    print('finished!')
