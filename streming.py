@@ -5,9 +5,6 @@ from pathlib import Path
 from utils import load_data
 from queue import Queue
 from kafka import KafkaProducer
-import pandas
-
-start = time.time()
 
 class DataBlock:
     def __init__(self, path: Path):
@@ -18,7 +15,7 @@ class DataBlock:
     def get_next_event_time(self):
         if self.exhausted:
             return numpy.inf
-        return self.__dataframe.at[self.__nexteventindex, 'time']
+        return self.__dataframe.at[self.__nexteventindex, 'event_time']
 
     def take_next_event(self):
         event = None

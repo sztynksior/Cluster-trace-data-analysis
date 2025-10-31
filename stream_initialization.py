@@ -12,7 +12,7 @@ producer = KafkaProducer(
 
 def stream_events(topic: str, df: pandas.DataFrame):
     for index, row in df.iterrows():
-        current_time_stamp = row['time']
+        current_time_stamp = row['event_time']
 
         message = row.dropna().to_dict()
         producer.send(topic, message)
@@ -30,8 +30,10 @@ def stream_folder_data(topic_directory_path: pathlib.Path):
             print(f"Error processing {file}: {e}")
 
 if __name__ == '__main__':
-    #path = pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2-modified/job_events_initialization/')
-    path = pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2-modified/machine_events_initialization/')
-    stream_folder_data(path)
+    initialization_data_paths = [pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2-modified/job_events_initialization/'),
+                                  pathlib.Path('/home/szsze/DataSets/clusterdata-2011-2-modified/machine_events_initialization/')]
+
+    for path in initialization_data_paths:
+        stream_folder_data(path)
 
     print('finished!')
